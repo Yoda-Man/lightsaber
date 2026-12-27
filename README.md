@@ -2,7 +2,7 @@
 
 **Find code hotspots using Git history, complexity, and change coupling.**
 
-A single-file YodaMan tool plugin. Drop it into yodaman's `plugins/` directory and YodaMan's agent can analyze any workspace for hotspots.
+A single-file YodaMan tool plugin. YodaMan's agent uses it to analyze any workspace for hotspots.
 
 `lightsaber.js` is the same file as YodaMan core's `plugins/lightsaber.js`. A test fails when the two differ.
 
@@ -22,11 +22,13 @@ module.exports = {
 
 ## Quick Install
 
+YodaMan already bundles this plugin, so there is nothing to install. To try a newer copy, replace the bundled one:
+
 ```bash
 cp lightsaber.js /path/to/yodaman/plugins/lightsaber.js
 ```
 
-Then restart YodaMan. It needs YodaMan 0.3.8 or later, which has the knowledge-graph modules the plugin loads. The `lightsaber` tool is now available to the agent.
+Then restart YodaMan. It needs YodaMan 0.3.8 or later, which has the knowledge-graph modules the plugin loads.
 
 ## Usage via Agent
 
@@ -54,7 +56,7 @@ curl -X POST http://localhost:3090/api/agent/task \
 | `find-todos` | TODO/FIXME/HACK count per file, skipping `node_modules`, `dist`, `build`, `.git`, `release` and `coverage` |
 | `test-coverage` | Percentage of source files a test reaches, from YodaMan's knowledge graph, with untested files listed by dependency count. With no graph, a ratio of test files to `.js` source files outside `node_modules` (`method: 'file-count-fallback'`) |
 | `coupling` | Change coupling edges + clusters |
-| `report` | Full JSON dump (hotspots, coupling, clusters, scores) |
+| `report` | Top 20 hotspots, average health, coupling and clusters as JSON |
 
 > **YodaMan v0.3.8 note**: `test-coverage` previously returned the ratio of test files to source files (one large test file could inflate it). It now resolves coverage through the knowledge graph and lists untested files ordered by how many other files depend on them. The `ratio` field is retained for existing consumers. Scoring factors `testCoverage` and `todoCount` are now per-file and real — they were dead code prior to v0.3.8.
 
@@ -94,14 +96,6 @@ npm test
 ```
 
 Node 24 or later, no dependencies. The tests load `lightsaber.js` from a temporary YodaMan-shaped folder with stub modules. The sync check compares it with `../core/plugins/lightsaber.js` and skips when no core checkout sits beside this repository.
-
-## Companion plugins
-
-`find-unused.js`, `Droid-Sweep.js` (the same code under another name) and `CodeTrooper.js` are standalone tool plugins that need only Node. YodaMan core's `Droid-Sweep.js` is a different file that asks the knowledge graph first.
-
-## Legacy files
-
-The `frontend/`, `backend/`, `main.js`, and `plugin.json` files are docs/reference from the spec-based design. YodaMan only loads `lightsaber.js`. The routes in `backend/` take `gitService` from the `deps` passed to `mountRoutes`, and `main.js` registers no tool of its own.
 
 ## License
 

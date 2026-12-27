@@ -133,3 +133,12 @@ test('a folder that is not a Git repository is an error, not an empty result', a
   }
   assert.equal((await plugin.execute({ action: 'find-todos', workspacePath: ws })).total, 0);
 });
+
+test('a missing grep is an error, not zero TODOs', async () => {
+  const { plugin } = loadPlugin();
+  const before = process.env.PATH;
+  process.env.PATH = path.join(ws, 'no-such-folder');
+  try {
+    await assert.rejects(plugin.execute({ action: 'find-todos', workspacePath: ws }), /"grep" is needed for this and is not installed/);
+  } finally { process.env.PATH = before; }
+});

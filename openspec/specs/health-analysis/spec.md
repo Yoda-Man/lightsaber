@@ -14,7 +14,7 @@ The `analyze`, `find-hotspots` and `report` actions SHALL call `gitService.getHe
 - **AND** `changeFrequency` is `commitCount / maxCount * 100`, where `maxCount` is the highest change count among kept files, or 1 if none
 
 #### Scenario: Git fails
-- **WHEN** `getHeatmapData` throws, for example because the folder is not a git repository
+- **WHEN** `getHeatmapData` throws in a folder that is a Git repository
 - **THEN** the action continues with no files, and `find-hotspots` returns `hotspots: []`, `totalFiles: 0` and `averageHealth: 0`
 
 #### Scenario: Window
@@ -128,3 +128,10 @@ When the workspace has a knowledge graph, the `test-coverage` action SHALL count
 #### Scenario: Plain folder
 - **WHEN** `analyze` runs on a folder that is not a Git repository
 - **THEN** it throws `<path> is not a Git repository, so there is no history to analyze. Choose a workspace that is one, or use the find-todos or test-coverage action.`
+
+### Requirement: Missing commands are errors
+`find-todos` SHALL need `grep`, and `test-coverage` without a graph SHALL need `find`. When the command is not installed the action MUST reject with `"<command>" is needed for this and is not installed.` A health score SHALL then only lose its TODO part.
+
+#### Scenario: No grep
+- **WHEN** `find-todos` runs on a computer without `grep`
+- **THEN** it rejects with that message instead of `total: 0`
