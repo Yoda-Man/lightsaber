@@ -15,8 +15,8 @@ function jsFiles(dir) {
 }
 const files = jsFiles(root);
 
-test('the guards scan real files', () => {
-  for (const f of ['lightsaber.js', 'main.js', 'backend/routes.js']) assert.ok(files.includes(path.join(root, f)), f);
+test('the plugin is one file: no other script outside test/', () => {
+  assert.deepEqual(files.map((f) => path.relative(root, f)), ['lightsaber.js']);
 });
 
 test('no file runs a command through a shell', () => {

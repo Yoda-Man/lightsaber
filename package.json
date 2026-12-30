@@ -1,6 +1,6 @@
 {
   "name": "lightsaber",
-  "version": "0.3.0",
+  "version": "0.6.8",
   "description": "Git Health Map for YodaMan — finds code hotspots using Git history, complexity, and change coupling analysis",
   "main": "lightsaber.js",
   "scripts": { "test": "node --test 'test/*.test.js'" },

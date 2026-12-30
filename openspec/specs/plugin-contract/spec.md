@@ -6,7 +6,7 @@ Lightsaber is a single-file YodaMan tool plugin in `lightsaber.js`. This capabil
 ## Requirements
 
 ### Requirement: Exported plugin object
-`lightsaber.js` SHALL export an object with `name` `lightsaber`, a `description`, `permissions` `['read', 'search']`, a `parameters` map and an async `execute(params = {})` function. It SHALL require YodaMan's `GraphFacts` and `ImpactAnalyzer` from `../backend/infrastructure/`. `package.json` SHALL name `lightsaber.js` as `main`, set version `0.3.0`, require Node `>=24` and declare `yodaman.type` `tool` with `minVersion` `0.3.8`.
+`lightsaber.js` SHALL export an object with `name` `lightsaber`, a `description`, `permissions` `['read', 'search']`, a `parameters` map and an async `execute(params = {})` function. It SHALL require YodaMan's `GraphFacts` and `ImpactAnalyzer` from `../backend/infrastructure/`. `package.json` SHALL name `lightsaber.js` as `main`, set version `0.6.8`, require Node `>=24` and declare `yodaman.type` `tool` with `minVersion` `0.3.8`.
 
 #### Scenario: Load the plugin
 - **WHEN** a host requires `lightsaber.js` from YodaMan's `plugins/` folder
@@ -39,7 +39,7 @@ At load time the plugin SHALL try to require `../backend/services/gitService` re
 - **THEN** it loads `core/backend/services/gitService.js`
 
 #### Scenario: Standalone repository
-- **WHEN** neither path has `gitService.js`
+- **WHEN** YodaMan's `GraphFacts` and `ImpactAnalyzer` load but neither path has `gitService.js`
 - **THEN** `coupling` rejects with the cannot-load message, and `find-todos` and `test-coverage` return results
 
 ### Requirement: Action dispatch
@@ -72,14 +72,18 @@ The plugin SHALL work only on the local machine: it reads files, runs git throug
 - **THEN** no HTTP request or other network call is made
 
 ### Requirement: Single-file install
-The README SHALL document install as copying `lightsaber.js` to the `plugins/` folder of YodaMan 0.3.8 or later and restarting YodaMan. It SHALL state that YodaMan loads only `lightsaber.js` and that `frontend/`, `backend/`, `main.js` and `plugin.json` are reference files.
+The README SHALL say that YodaMan already bundles this plugin, and that `lightsaber.js` replaces the bundled `plugins/lightsaber.js` to try a newer copy. The repository MUST NOT hold plugin code that YodaMan does not load.
 
 #### Scenario: Install
 - **WHEN** a user runs `cp lightsaber.js /path/to/yodaman/plugins/lightsaber.js` and restarts YodaMan
-- **THEN** the `lightsaber` tool is available to the agent
+- **THEN** the `lightsaber` tool runs that copy
+
+#### Scenario: Dead code
+- **WHEN** a script other than `lightsaber.js` is added outside `test/`
+- **THEN** `npm test` fails
 
 ### Requirement: Time window
-`daysToAnalyze` SHALL set the heatmap window and the commits kept for coupling. It SHALL be at least 1 and default to 90 when it is not a number.
+`daysToAnalyze` SHALL set the heatmap window and the commits kept for coupling. It SHALL be at least 1, and SHALL default to 90 when it is 0 or not a number.
 
 #### Scenario: Custom window
 - **WHEN** `execute` is called with `daysToAnalyze: 7`

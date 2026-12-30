@@ -28,7 +28,10 @@ function loadPlugin({ withGit = true } = {}) {
   } finally { process.chdir(cwd); }
 }
 
-beforeEach(() => { ws = fs.mkdtempSync(path.join(os.tmpdir(), 'lightsaber-')); });
+beforeEach(() => {
+  ws = fs.mkdtempSync(path.join(os.tmpdir(), 'lightsaber-'));
+  require('child_process').execFileSync('git', ['init', '-q', ws]);
+});
 afterEach(() => { fs.rmSync(ws, { recursive: true, force: true }); fs.rmSync(tree, { recursive: true, force: true }); });
 
 test('a workspace path is an argument, never shell text', async () => {
@@ -120,4 +123,22 @@ test('test-coverage reads the knowledge graph when there is one', async () => {
   assert.equal(result.method, 'knowledge-graph');
   assert.equal(result.percentCovered, 50);
   assert.deepEqual(result.leastCoveredHighTraffic, [{ file: 'b.js', dependents: 1 }]);
+});
+
+test('a folder that is not a Git repository is an error, not an empty result', async () => {
+  const { plugin } = loadPlugin();
+  fs.rmSync(path.join(ws, '.git'), { recursive: true });
+  for (const action of ['analyze', 'find-hotspots', 'report', 'coupling']) {
+    await assert.rejects(plugin.execute({ action, workspacePath: ws }), /is not a Git repository/);
+  }
+  assert.equal((await plugin.execute({ action: 'find-todos', workspacePath: ws })).total, 0);
+});
+
+test('a missing grep is an error, not zero TODOs', async () => {
+  const { plugin } = loadPlugin();
+  const before = process.env.PATH;
+  process.env.PATH = path.join(ws, 'no-such-folder');
+  try {
+    await assert.rejects(plugin.execute({ action: 'find-todos', workspacePath: ws }), /"grep" is needed for this and is not installed/);
+  } finally { process.env.PATH = before; }
 });
